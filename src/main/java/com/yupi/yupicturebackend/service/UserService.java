@@ -42,6 +42,14 @@ public interface UserService extends IService<User> {
     LoginUserVo userLogin(String userAccount, String userPassword, HttpServletRequest request);
 
     /**
+     * 获取当前登录用户
+     *
+     * @param request 请求
+     * @return 当前登录用户
+     */
+    User getLoginUser(HttpServletRequest request);
+
+    /**
      * 获取脱敏后的用户信息
      *
      * @param user 用户信息
