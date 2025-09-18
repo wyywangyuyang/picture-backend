@@ -11,10 +11,7 @@ import com.yupi.yupicturebackend.model.vo.LoginUserVo;
 import com.yupi.yupicturebackend.service.UserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -53,10 +50,17 @@ public class UserController {
     }
 
     @ApiOperation("获取当前登录用户")
-    @PostMapping("/get/login")
+    @GetMapping("/get/login")
     public BaseResponse<LoginUserVo> getLoginUser(HttpServletRequest request) {
         User loginUser = this.userService.getLoginUser(request);
         LoginUserVo loginUserVo = this.userService.getLoginUserVo(loginUser);
         return ResultUtils.success(loginUserVo);
+    }
+    @ApiOperation("用户注销")
+    @PostMapping("/logout")
+    public BaseResponse<Boolean> userLogin(HttpServletRequest request) {
+        ThrowUtils.throwIf(request == null, ErrorCode.PARAMS_ERROR);
+        boolean result = this.userService.userLogout(request);
+        return ResultUtils.success(result);
     }
 }

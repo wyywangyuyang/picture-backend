@@ -50,6 +50,14 @@ public interface UserService extends IService<User> {
     User getLoginUser(HttpServletRequest request);
 
     /**
+     * 用户注销
+     *
+     * @param request 请求
+     * @return 是否注销成功
+     */
+    boolean userLogout(HttpServletRequest request);
+
+    /**
      * 获取脱敏后的用户信息
      *
      * @param user 用户信息
