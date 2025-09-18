@@ -1,16 +1,22 @@
 package com.yupi.yupicturebackend.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yupi.yupicturebackend.constant.UserConstant;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ErrorCode;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.enums.UserRoleEnum;
+import com.yupi.yupicturebackend.model.vo.LoginUserVo;
 import com.yupi.yupicturebackend.service.UserService;
 import com.yupi.yupicturebackend.mapper.UserMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @author wyy
@@ -18,6 +24,7 @@ import org.springframework.util.DigestUtils;
  * @createDate 2025-09-17 19:49:59
  */
 @Service
+@Slf4j
 public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         implements UserService {
 
@@ -76,6 +83,47 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     }
 
     /**
+     * 用户登录
+     *
+     * @param userAccount  用户账户
+     * @param userPassword 用户密码
+     * @param request      请求
+     * @return 脱敏后的用户信息
+     */
+    @Override
+    public LoginUserVo userLogin(String userAccount, String userPassword, HttpServletRequest request) {
+        //1、校验参数
+        if (StrUtil.hasBlank(userAccount, userPassword)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数为空");
+        }
+        if (userAccount.length() < 4) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户账号错误");
+        }
+        if (userPassword.length() < 8) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户密码错误");
+        }
+
+        //2、密码加密
+        String encryptPassword = getEncryptPassword(userPassword);
+
+        //3、查询用户是否存在
+        QueryWrapper<User> queryWrapper = new QueryWrapper<User>()
+                .eq("userAccount", userAccount)
+                .eq("userPassword", encryptPassword);
+        User user = this.baseMapper.selectOne(queryWrapper);
+        //不存在，则抛出异常
+        if (user == null) {
+            log.info("user login failed, userAccount cannot match userPassword");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户不存在或密码错误");
+        }
+
+        //4、记录用户登录态
+        request.getSession().setAttribute(UserConstant.USER_LOGIN_STATE, user);
+
+        return this.getLoginUserVo(user);
+    }
+
+    /**
      * 获取加密密码
      *
      * @param userPassword 用户密码
@@ -86,6 +134,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         //加盐，混淆密码
         String SATL = "yupi";
         return DigestUtils.md5DigestAsHex((SATL + userPassword).getBytes());
+    }
+
+    /**
+     * 获取脱敏后的用户信息
+     *
+     * @param user 用户信息
+     * @return 脱敏后的用户信息
+     */
+    @Override
+    public LoginUserVo getLoginUserVo(User user) {
+        if (user == null) {
+            return null;
+        }
+        LoginUserVo loginUserVo = new LoginUserVo();
+        BeanUtil.copyProperties(user, loginUserVo);
+        return loginUserVo;
     }
 }
 

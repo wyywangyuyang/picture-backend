@@ -2,6 +2,9 @@ package com.yupi.yupicturebackend.service;
 
 import com.yupi.yupicturebackend.model.entity.User;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.yupi.yupicturebackend.model.vo.LoginUserVo;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @author wyy
@@ -27,4 +30,22 @@ public interface UserService extends IService<User> {
      * @return 加密密码
      */
     String getEncryptPassword(String userPassword);
+
+    /**
+     * 用户登录
+     *
+     * @param userAccount  用户账户
+     * @param userPassword 用户密码
+     * @param request      请求
+     * @return 脱敏后的用户信息
+     */
+    LoginUserVo userLogin(String userAccount, String userPassword, HttpServletRequest request);
+
+    /**
+     * 获取脱敏后的用户信息
+     *
+     * @param user 用户信息
+     * @return 脱敏后的用户信息
+     */
+    LoginUserVo getLoginUserVo(User user);
 }
