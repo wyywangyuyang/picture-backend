@@ -64,7 +64,7 @@ public class UserController {
     }
     @ApiOperation("用户注销")
     @PostMapping("/logout")
-    public BaseResponse<Boolean> userLogin(HttpServletRequest request) {
+    public BaseResponse<Boolean> userLogout(HttpServletRequest request) {
         ThrowUtils.throwIf(request == null, ErrorCode.PARAMS_ERROR);
         boolean result = this.userService.userLogout(request);
         return ResultUtils.success(result);
