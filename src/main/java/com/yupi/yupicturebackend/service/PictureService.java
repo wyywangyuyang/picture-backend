@@ -1,11 +1,16 @@
 package com.yupi.yupicturebackend.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yupi.yupicturebackend.model.dto.picture.PictureQueryRequest;
 import com.yupi.yupicturebackend.model.dto.picture.PictureUploadRequest;
 import com.yupi.yupicturebackend.model.entity.Picture;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.vo.PictureVo;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @author wyy
@@ -24,4 +29,36 @@ public interface PictureService extends IService<Picture> {
      */
     PictureVo uploadPicture(MultipartFile multipartFile, PictureUploadRequest pictureUploadRequest, User loginUser);
 
+    /**
+     * 获取查询条件
+     *
+     * @param pictureQueryRequest 请求体
+     * @return 查询条件
+     */
+    QueryWrapper<Picture> getQueryWrapper(PictureQueryRequest pictureQueryRequest);
+
+    /**
+     * 获取单个图片封装
+     *
+     * @param picture     图片
+     * @param request     请求
+     * @return 查询结果
+     */
+    PictureVo getPictureVo(Picture picture, HttpServletRequest request);
+
+    /**
+     * 分页获取图片封装
+     *
+     * @param picturePage 图片分页
+     * @param request     请求
+     * @return 封装结果
+     */
+    Page<PictureVo> getPictureVoPage(Page<Picture> picturePage, HttpServletRequest request);
+
+    /**
+     * 校验图片
+     *
+     * @param picture 图片
+     */
+    void validPicture(Picture picture);
 }

@@ -265,6 +265,17 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
 
         return queryWrapper;
     }
+
+    /**
+     * 校验用户是否为管理员
+     *
+     * @param user 用户
+     * @return 是否为管理员
+     */
+    @Override
+    public boolean isAdmin(User user) {
+        return user != null && UserRoleEnum.ADMIN.getValue().equals(user.getUserRole());
+    }
 }
 
 
