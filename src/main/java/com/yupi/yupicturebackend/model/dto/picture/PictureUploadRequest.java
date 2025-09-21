@@ -1,0 +1,21 @@
+package com.yupi.yupicturebackend.model.dto.picture;
+
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 创建上传文件请求
+ *
+ * @author wyy
+ */
+@Data
+public class PictureUploadRequest implements Serializable {
+
+    /**
+     * 图片id （用于修改）
+     */
+    private Long id;
+
+    private static final long serialVersionUID = 1L;
+}
