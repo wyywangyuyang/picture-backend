@@ -1,17 +1,27 @@
 package com.yupi.yupicturebackend.controller;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qcloud.cos.model.COSObject;
 import com.qcloud.cos.model.COSObjectInputStream;
 import com.qcloud.cos.utils.IOUtils;
 import com.yupi.yupicturebackend.annotation.AuthCheck;
 import com.yupi.yupicturebackend.common.BaseResponse;
+import com.yupi.yupicturebackend.common.DeleteRequest;
 import com.yupi.yupicturebackend.common.ResultUtils;
 import com.yupi.yupicturebackend.constant.UserConstant;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ErrorCode;
+import com.yupi.yupicturebackend.exception.ThrowUtils;
 import com.yupi.yupicturebackend.manage.CosManage;
+import com.yupi.yupicturebackend.model.dto.picture.PictureEditRequest;
+import com.yupi.yupicturebackend.model.dto.picture.PictureQueryRequest;
+import com.yupi.yupicturebackend.model.dto.picture.PictureUpdateRequest;
 import com.yupi.yupicturebackend.model.dto.picture.PictureUploadRequest;
+import com.yupi.yupicturebackend.model.entity.Picture;
 import com.yupi.yupicturebackend.model.entity.User;
+import com.yupi.yupicturebackend.model.vo.PictureTagCategory;
 import com.yupi.yupicturebackend.model.vo.PictureVo;
 import com.yupi.yupicturebackend.service.PictureService;
 import com.yupi.yupicturebackend.service.UserService;
@@ -26,6 +36,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 
 /**
  * @author wyy
@@ -49,5 +62,150 @@ public class PictureController {
         //上传图片
         PictureVo pictureVo = this.pictureService.uploadPicture(multipartFile, pictureUploadRequest, loginUser);
         return ResultUtils.success(pictureVo);
+    }
+
+    @ApiOperation("删除图片")
+    @PostMapping("/delete")
+    public BaseResponse<Boolean> deletePicture(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
+        //校验参数
+        if (deleteRequest == null || deleteRequest.getId() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        //获取当前登录用户
+        User loginUser = this.userService.getLoginUser(request);
+        //获取图片id
+        Long id = deleteRequest.getId();
+        //判断图片是否存在
+        Picture oldPicture = this.pictureService.getById(id);
+        ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        //仅本人或管理员可以删除
+        if (!oldPicture.getUserId().equals(loginUser.getId()) && !userService.isAdmin(loginUser)) {
+            throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
+        }
+        //操作数据库
+        boolean result = this.pictureService.removeById(id);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(result);
+    }
+
+    @ApiOperation("更新图片(仅管理员可用)")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    @PostMapping("/update")
+    public BaseResponse<Boolean> updatePicture(@RequestBody PictureUpdateRequest pictureUpdateRequest) {
+        //校验参数
+        ThrowUtils.throwIf(pictureUpdateRequest == null || pictureUpdateRequest.getId() <= 0, ErrorCode.PARAMS_ERROR);
+        //将实体类和DTO类进行转换
+        Picture picture = new Picture();
+        BeanUtil.copyProperties(pictureUpdateRequest, picture);
+        //将list转换为String
+        picture.setTags(JSONUtil.toJsonStr(pictureUpdateRequest.getTags()));
+        //数据校验
+        this.pictureService.validPicture(picture);
+        //判断图片是否存在
+        Long id = pictureUpdateRequest.getId();
+        Picture oldPicture = this.pictureService.getById(id);
+        ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        //操作数据库
+        boolean result = this.pictureService.updateById(picture);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(result);
+    }
+
+    @ApiOperation("根据id获取图片(仅管理员可用)")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    @GetMapping("/get")
+    public BaseResponse<Picture> getPictureById(Long id) {
+        //校验参数
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        //查询数据库
+        Picture picture = this.pictureService.getById(id);
+        ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        return ResultUtils.success(picture);
+    }
+
+    @ApiOperation("根据id获取图片(封装类)")
+    @GetMapping("/get/vo")
+    public BaseResponse<PictureVo> getPictureVoById(Long id, HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        //查询数据库
+        Picture picture = this.pictureService.getById(id);
+        ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        //获取封装类
+        PictureVo pictureVo = this.pictureService.getPictureVo(picture, request);
+        return ResultUtils.success(pictureVo);
+    }
+
+    @ApiOperation("分页获取图片列表(仅管理员可用)")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    @PostMapping("/list/page")
+    public BaseResponse<Page<Picture>> listPictureByPage(@RequestBody PictureQueryRequest pictureQueryRequest) {
+        //分页参数
+        int current = pictureQueryRequest.getCurrent();
+        int size = pictureQueryRequest.getPageSize();
+        //限制爬虫
+        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
+        //查询数据库
+        Page<Picture> picturePage = this.pictureService.page(new Page<>(current, size), this.pictureService.getQueryWrapper(pictureQueryRequest));
+        return ResultUtils.success(picturePage);
+    }
+
+    @ApiOperation("分页获取图片列表(封装类)")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    @PostMapping("/list/page/vo")
+    public BaseResponse<Page<PictureVo>> listPictureByPage(@RequestBody PictureQueryRequest pictureQueryRequest, HttpServletRequest request) {
+        //分页参数
+        int current = pictureQueryRequest.getCurrent();
+        int size = pictureQueryRequest.getPageSize();
+        //限制爬虫
+        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
+        //查询数据库
+        Page<Picture> picturePage = this.pictureService.page(new Page<>(current, size), this.pictureService.getQueryWrapper(pictureQueryRequest));
+        //获取封装类
+        Page<PictureVo> pictureVoPage = this.pictureService.getPictureVoPage(picturePage, request);
+        return ResultUtils.success(pictureVoPage);
+    }
+
+    @ApiOperation("编辑图片(给用户使用)")
+    @PostMapping("/edit")
+    public BaseResponse<Boolean> editPicture(@RequestBody PictureEditRequest pictureEditRequest, HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(pictureEditRequest == null || pictureEditRequest.getId() <= 0, ErrorCode.PARAMS_ERROR);
+        //将实体类和DTO类进行转换
+        Picture picture = new Picture();
+        BeanUtil.copyProperties(pictureEditRequest, picture);
+        //将list转换为String
+        picture.setTags(JSONUtil.toJsonStr(pictureEditRequest.getTags()));
+        //设置编辑时间
+        picture.setEditTime(new Date());
+        //数据校验
+        this.pictureService.validPicture(picture);
+        //获取当前登录用户
+        User loginUser = this.userService.getLoginUser(request);
+        //判断图片是否存在
+        Long id = pictureEditRequest.getId();
+        Picture oldPicture = this.pictureService.getById(id);
+        ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        //仅本人或管理员可编辑
+        if (!oldPicture.getUserId().equals(loginUser.getId()) && !this.userService.isAdmin(loginUser)) {
+            ThrowUtils.throwIf(!this.userService.isAdmin(loginUser), ErrorCode.NO_AUTH_ERROR);
+        }
+        //操作数据库
+        boolean result = this.pictureService.updateById(picture);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(result);
+    }
+
+    @ApiOperation("获取图片标签分类")
+    @GetMapping("/tag_category")
+    public BaseResponse<PictureTagCategory> listPictureTagCategory() {
+        PictureTagCategory pictureTagCategory = new PictureTagCategory();
+        //获取标签列表
+        List<String> tagList = Arrays.asList("人物", "场景", "物品", "建筑", "植物", "食物", "运动", "自然", "程序猿");
+        //获取分类列表
+        List<String> categoryList = Arrays.asList("模板", "电商", "IT", "表情包", "素材");
+        pictureTagCategory.setTagList(tagList);
+        pictureTagCategory.setCategoryList(categoryList);
+        return ResultUtils.success(pictureTagCategory);
     }
 }

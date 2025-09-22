@@ -45,8 +45,6 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
     }
 
     @Resource
-    private PictureService pictureService;
-    @Resource
     private UserService userService;
 
     /**
