@@ -39,14 +39,14 @@ public class PictureVo implements Serializable {
     private String introduction;
 
     /**
+     * 标签
+     */
+    private List<String> tags;
+
+    /**
      * 分类
      */
     private String category;
-
-    /**
-     * 标签（JSON 数组）
-     */
-    private List<String> tags;
 
     /**
      * 图片体积

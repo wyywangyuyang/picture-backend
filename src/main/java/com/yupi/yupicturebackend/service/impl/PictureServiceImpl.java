@@ -27,6 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -75,7 +76,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
 
         //上传图片
         //按照用户id划分目录
-        String uploadPathPrefix = String.format("public/%d", loginUser.getId());
+        String uploadPathPrefix = String.format("public/%s", loginUser.getId());
         UploadPictureResult uploadPictureResult = fileManage.uploadPicture(multipartFile, uploadPathPrefix);
         //构造需要插入库的图片信息
         Picture picture = new Picture();
@@ -210,7 +211,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
                 .map(PictureVo::objToVo)
                 .collect(Collectors.toList());
         //1、关联查询用户
-        List<Long> userIdSet = pictureList.stream().map(Picture::getUserId).collect(Collectors.toList());
+        Set<Long> userIdSet = pictureList.stream().map(Picture::getUserId).collect(Collectors.toSet());
         Map<Long, List<User>> userIdUserListMap = this.userService.listByIds(userIdSet).stream()
                 .collect(Collectors.groupingBy(User::getId));
         //2、填充信息

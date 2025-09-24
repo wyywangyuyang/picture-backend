@@ -151,9 +151,8 @@ public class PictureController {
     }
 
     @ApiOperation("分页获取图片列表(封装类)")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     @PostMapping("/list/page/vo")
-    public BaseResponse<Page<PictureVo>> listPictureByPage(@RequestBody PictureQueryRequest pictureQueryRequest, HttpServletRequest request) {
+    public BaseResponse<Page<PictureVo>> listPictureVoByPage(@RequestBody PictureQueryRequest pictureQueryRequest, HttpServletRequest request) {
         //分页参数
         int current = pictureQueryRequest.getCurrent();
         int size = pictureQueryRequest.getPageSize();
