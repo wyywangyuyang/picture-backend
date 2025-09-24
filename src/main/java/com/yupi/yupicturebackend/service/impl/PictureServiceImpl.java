@@ -234,7 +234,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
     @Override
     public void validPicture(Picture picture) {
         //校验图片
-        ThrowUtils.throwIf(picture.getUrl() == null, ErrorCode.PARAMS_ERROR);
+        ThrowUtils.throwIf(picture == null, ErrorCode.PARAMS_ERROR);
         //从对象中取值
         Long id = picture.getId();
         String url = picture.getUrl();
