@@ -75,6 +75,7 @@ public class PictureController {
     }
 
     @ApiOperation("通过url上传图片(批量上传)")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     @PostMapping("/upload/batch")
     public BaseResponse<Integer> uploadPictureByBatch(@RequestBody PictureUploadByBatchRequest pictureUploadByBatchRequest, HttpServletRequest request) {
         //校验参数
@@ -228,9 +229,9 @@ public class PictureController {
     public BaseResponse<PictureTagCategory> listPictureTagCategory() {
         PictureTagCategory pictureTagCategory = new PictureTagCategory();
         //获取标签列表
-        List<String> tagList = Arrays.asList("人物", "场景", "物品", "建筑", "植物", "食物", "运动", "自然", "程序猿");
+        List<String> tagList = Arrays.asList("人物", "场景", "风景", "建筑", "植物", "食物", "动物", "自然", "壁纸", "游戏");
         //获取分类列表
-        List<String> categoryList = Arrays.asList("模板", "电商", "IT", "表情包", "素材");
+        List<String> categoryList = Arrays.asList("文艺", "小清新", "二次元", "表情包", "动漫","素材");
         pictureTagCategory.setTagList(tagList);
         pictureTagCategory.setCategoryList(categoryList);
         return ResultUtils.success(pictureTagCategory);
