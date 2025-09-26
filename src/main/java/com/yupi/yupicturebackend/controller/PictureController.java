@@ -51,7 +51,7 @@ public class PictureController {
     @Resource
     private PictureService pictureService;
 
-    @ApiOperation("上传图片")
+    @ApiOperation("上传图片(可重新上传)")
 //    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     @PostMapping("/upload")
     public BaseResponse<PictureVo> uploadPicture(@RequestPart("file") MultipartFile multipartFile, PictureUploadRequest pictureUploadRequest, HttpServletRequest request) {
@@ -59,6 +59,18 @@ public class PictureController {
         User loginUser = this.userService.getLoginUser(request);
         //上传图片
         PictureVo pictureVo = this.pictureService.uploadPicture(multipartFile, pictureUploadRequest, loginUser);
+        return ResultUtils.success(pictureVo);
+    }
+
+    @ApiOperation("通过url上传图片(可重新上传)")
+    @PostMapping("/upload/url")
+    public BaseResponse<PictureVo> uploadPictureByUrl(@RequestBody PictureUploadRequest pictureUploadRequest, HttpServletRequest request) {
+        //获取登录用户
+        User loginUser = this.userService.getLoginUser(request);
+        //文件地址
+        String fileUrl = pictureUploadRequest.getFileUrl();
+        //上传图片
+        PictureVo pictureVo = this.pictureService.uploadPicture(fileUrl, pictureUploadRequest, loginUser);
         return ResultUtils.success(pictureVo);
     }
 
