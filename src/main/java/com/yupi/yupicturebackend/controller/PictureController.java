@@ -74,6 +74,18 @@ public class PictureController {
         return ResultUtils.success(pictureVo);
     }
 
+    @ApiOperation("通过url上传图片(批量上传)")
+    @PostMapping("/upload/batch")
+    public BaseResponse<Integer> uploadPictureByBatch(@RequestBody PictureUploadByBatchRequest pictureUploadByBatchRequest, HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(pictureUploadByBatchRequest == null, ErrorCode.PARAMS_ERROR);
+        //获取登录用户
+        User loginUser = this.userService.getLoginUser(request);
+        //上传图片
+        int uploadCount = this.pictureService.uploadPictureByBatch(pictureUploadByBatchRequest, loginUser);
+        return ResultUtils.success(uploadCount);
+    }
+
     @ApiOperation("删除图片")
     @PostMapping("/delete")
     public BaseResponse<Boolean> deletePicture(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
