@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * @author wyy
  */
-@Api("主页")
+@Api(tags = "主页")
 @RestController
 @RequestMapping("/")
 public class MainController {

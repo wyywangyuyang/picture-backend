@@ -29,7 +29,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/user")
-@Api("用户相关接口")
+@Api(tags = "用户相关接口")
 public class UserController {
     @Resource
     private UserService userService;
