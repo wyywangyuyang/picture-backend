@@ -224,28 +224,35 @@ public class PictureController {
         String queryCondition = JSONUtil.toJsonStr(pictureQueryRequest);
         String hashKey = DigestUtils.md5DigestAsHex(queryCondition.getBytes());
         String redisKey = "yupicture:listPictureVoByPage:" + hashKey;
-        //从redis中获取数据
-//        ValueOperations<String, String> valueOps = stringRedisTemplate.opsForValue();
-//        String cachedValue = valueOps.get(redisKey);
-        //本地缓存
+        //1、先从本地缓存中查询
         String cachedValue = LOCAL_CACHE.getIfPresent(redisKey);
+        if (cachedValue != null) {
+            //如果命中缓存，则更新本地缓存，返回结果
+            LOCAL_CACHE.put(redisKey, cachedValue);
+            Page<PictureVo> cachedPage = JSONUtil.toBean(cachedValue, Page.class);
+            return ResultUtils.success(cachedPage);
+        }
+        //2、本地缓存未命中，则从redis中获取数据
+        ValueOperations<String, String> valueOps = stringRedisTemplate.opsForValue();
+        cachedValue = valueOps.get(redisKey);
         if (cachedValue != null) {
             //如果命中缓存，则直接返回
             Page<PictureVo> cachedPage = JSONUtil.toBean(cachedValue, Page.class);
             return ResultUtils.success(cachedPage);
         }
 
-        //查询数据库
+        //3、查询数据库
         Page<Picture> picturePage = this.pictureService.page(new Page<>(current, size), this.pictureService.getQueryWrapper(pictureQueryRequest));
         //获取封装类
         Page<PictureVo> pictureVoPage = this.pictureService.getPictureVoPage(picturePage, request);
 
-        //存入redis
+        //4、更新缓存
+        //4.1、更新redis缓存
         String cacheValue = JSONUtil.toJsonStr(pictureVoPage);
         //5 - 10 分钟的随机过期时间，防止缓存雪崩
-//        int cacheExpireTime = 300 + RandomUtil.randomInt(0, 300);
-//        valueOps.set(redisKey, cacheValue, cacheExpireTime, TimeUnit.SECONDS);
-        //写入本地缓存
+        int cacheExpireTime = 300 + RandomUtil.randomInt(0, 300);
+        valueOps.set(redisKey, cacheValue, cacheExpireTime, TimeUnit.SECONDS);
+        //4.2、更新本地缓存
         LOCAL_CACHE.put(redisKey, cacheValue);
 
         //返回结果
