@@ -394,7 +394,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
 
             //4、上传图片
             PictureUploadRequest pictureUploadRequest = new PictureUploadRequest();
-            if (StrUtil.isBlank(namePrefix)) {
+            if (StrUtil.isNotBlank(namePrefix)) {
                 //设置图片名称，序号连续递增
                 pictureUploadRequest.setPicName(namePrefix + (uploadCount + 1));
             }
