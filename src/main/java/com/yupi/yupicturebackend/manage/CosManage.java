@@ -58,7 +58,8 @@ public class CosManage {
         PicOperations picOperations = new PicOperations();
         // 1 表示返回原图信息
         picOperations.setIsPicInfo(1);
-        //图片压缩（转换成webp格式）
+
+        //1、图片压缩（转换成webp格式）
         ArrayList<PicOperations.Rule> rules = new ArrayList<>();
         String webpKey = FileUtil.mainName(key) + ".webp";
         PicOperations.Rule compressRule = new PicOperations.Rule();
@@ -66,6 +67,19 @@ public class CosManage {
         compressRule.setBucket(cosClientConfig.getBucket());
         compressRule.setFileId(webpKey);
         rules.add(compressRule);
+
+        //2、缩略图处理，仅对大于 20 KB 的图片进行缩略图处理
+        if (FileUtil.size(file) > 2 * 1024) {
+            PicOperations.Rule thumbnailRule = new PicOperations.Rule();
+            //拼接缩略图路径
+            String thumbnailKey = FileUtil.mainName(key) + "_thumbnail." + FileUtil.getSuffix(key);
+            thumbnailRule.setFileId(thumbnailKey);
+            thumbnailRule.setBucket(cosClientConfig.getBucket());
+            //缩放规则: /thumbnail/<Width>x<Height>> (如果大于原图，则不进行缩略图处理)
+            thumbnailRule.setRule(String.format("imageMogr2/thumbnail/%sx%s>", 256, 256));
+            rules.add(thumbnailRule);
+        }
+
         //构造处理参数
         picOperations.setRules(rules);
         putObjectRequest.setPicOperations(picOperations);

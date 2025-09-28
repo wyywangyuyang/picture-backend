@@ -62,13 +62,19 @@ public abstract class PictureUploadTemplate {
             PutObjectResult putObjectResult = cosManage.putPictureObject(uploadPath, file);
             //5、获取图片信息对象
             ImageInfo imageInfo = putObjectResult.getCiUploadResult().getOriginalInfo().getImageInfo();
-            //6、从图片处理结果获取到缩略图
+            //6、从图片处理结果获取到压缩
             ProcessResults processResults = putObjectResult.getCiUploadResult().getProcessResults();
             List<CIObject> objectList = processResults.getObjectList();
             if (CollUtil.isNotEmpty(objectList)) {
                 CIObject compressedCiObject = objectList.get(0);
+                //缩略图默认等于压缩图
+                CIObject thumbnailCiObject = compressedCiObject;
+                //有生成缩略图，才获取缩略图
+                if (objectList.size() > 1) {
+                    thumbnailCiObject = objectList.get(1);
+                }
                 //封装压缩图，返回结果
-                return buildResult(originalFilename, compressedCiObject);
+                return buildResult(originalFilename, compressedCiObject, thumbnailCiObject);
             }
             //7、封装返回结果
             return buildResult(originalFilename, file, uploadPath, imageInfo);
@@ -110,7 +116,7 @@ public abstract class PictureUploadTemplate {
      * @param compressedCiObject 压缩图对象
      * @return 封装结果
      */
-    private UploadPictureResult buildResult(String originalFilename, CIObject compressedCiObject) {
+    private UploadPictureResult buildResult(String originalFilename, CIObject compressedCiObject, CIObject thumbnailCiObject) {
         //封装返回结果
         UploadPictureResult uploadPictureResult = new UploadPictureResult();
         //获取图片大小
@@ -126,6 +132,8 @@ public abstract class PictureUploadTemplate {
         uploadPictureResult.setPicFormat(compressedCiObject.getFormat());
         //设置图片为压缩后的地址
         uploadPictureResult.setUrl(cosClientConfig.getHost() + "/" + compressedCiObject.getKey());
+        //设置缩略图的地址
+        uploadPictureResult.setThumbnailUrl(cosClientConfig.getHost() + "/" + thumbnailCiObject.getKey());
         return uploadPictureResult;
     }
 

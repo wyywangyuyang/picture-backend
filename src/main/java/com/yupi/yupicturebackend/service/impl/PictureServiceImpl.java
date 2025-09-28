@@ -103,6 +103,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         //构造需要插入库的图片信息
         Picture picture = new Picture();
         picture.setUrl(uploadPictureResult.getUrl());
+        //设置缩略图url
+        picture.setThumbnailUrl(uploadPictureResult.getThumbnailUrl());
         //设置图片名称(批量上传图片)
         String picName = uploadPictureResult.getName();
         if (pictureUploadRequest != null && StrUtil.isNotBlank(pictureUploadRequest.getPicName())) {
