@@ -2,6 +2,10 @@ server:
   port: 8124
   servlet:
     context-path: /api
+    # cookie 30天过期
+    session:
+      cookie:
+        max-age: 2592000
 
 spring:
   application:
@@ -22,6 +26,11 @@ spring:
     host: 127.0.0.1
     port: 6379
     timeout: 5000
+  # session配置
+  session:
+    store-type: redis
+    # session有效期30天
+    timeout: 2592000
 
 #mybatis-plus
 mybatis-plus:
