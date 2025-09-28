@@ -124,6 +124,8 @@ public class PictureController {
         //操作数据库
         boolean result = this.pictureService.removeById(id);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        //清理图片资源
+        this.pictureService.clearPicture(oldPicture);
         return ResultUtils.success(result);
     }
 

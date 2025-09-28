@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ErrorCode;
 import com.yupi.yupicturebackend.exception.ThrowUtils;
+import com.yupi.yupicturebackend.manage.CosManage;
 import com.yupi.yupicturebackend.manage.FileManage;
 import com.yupi.yupicturebackend.manage.upload.FilePictureUpload;
 import com.yupi.yupicturebackend.manage.upload.PictureUploadTemplate;
@@ -32,6 +33,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -62,6 +64,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
     private FilePictureUpload filePictureUpload;
     @Resource
     private UrlPictureUpload urlPictureUpload;
+    @Resource
+    private CosManage cosManage;
 
     /**
      * 上传图片
@@ -415,6 +419,33 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
 
         //返回上传数量
         return uploadCount;
+    }
+
+    /**
+     * 清理图片
+     *
+     * @param oldPicture 旧图片
+     */
+    @Async
+    @Override
+    public void clearPicture(Picture oldPicture) {
+        //判断该图片是否被多条记录使用
+        String pictureUrl = oldPicture.getUrl();
+        Long count = this.lambdaQuery()
+                .eq(Picture::getUrl, pictureUrl)
+                .count();
+        //如果有不只一条记录用到了该图片，则不清理
+        if (count > 1) {
+            return;
+        }
+        //清理图片
+        this.cosManage.deleteObject(pictureUrl);
+
+        //清理缩略图
+        String thumbnailUrl = oldPicture.getThumbnailUrl();
+        if (StrUtil.isNotBlank(thumbnailUrl)) {
+            this.cosManage.deleteObject(thumbnailUrl);
+        }
     }
 }
 

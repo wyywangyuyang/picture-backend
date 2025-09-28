@@ -88,4 +88,11 @@ public interface PictureService extends IService<Picture> {
      * @return 批量上传结果
      */
     Integer uploadPictureByBatch(PictureUploadByBatchRequest pictureUploadByBatchRequest, User loginUser);
+
+    /**
+     * 清理图片
+     *
+     * @param oldPicture 旧图片
+     */
+    void clearPicture(Picture oldPicture);
 }
