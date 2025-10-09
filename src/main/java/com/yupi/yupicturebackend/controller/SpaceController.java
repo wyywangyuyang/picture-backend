@@ -51,6 +51,7 @@ public class SpaceController {
     @Resource
     private SpaceService spaceService;
 
+    @ApiOperation("创建空间")
     @PostMapping("/add")
     public BaseResponse<Long> addSpace(@RequestBody SpaceAddRequest spaceAddRequest, HttpServletRequest request) {
         //校验参数
