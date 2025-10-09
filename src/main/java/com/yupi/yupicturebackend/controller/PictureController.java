@@ -19,11 +19,13 @@ import com.yupi.yupicturebackend.exception.ThrowUtils;
 
 import com.yupi.yupicturebackend.model.dto.picture.*;
 import com.yupi.yupicturebackend.model.entity.Picture;
+import com.yupi.yupicturebackend.model.entity.Space;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.enums.PictureReviewStatusEnum;
 import com.yupi.yupicturebackend.model.vo.PictureTagCategory;
 import com.yupi.yupicturebackend.model.vo.PictureVo;
 import com.yupi.yupicturebackend.service.PictureService;
+import com.yupi.yupicturebackend.service.SpaceService;
 import com.yupi.yupicturebackend.service.UserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -56,6 +58,8 @@ public class PictureController {
     private PictureService pictureService;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private SpaceService spaceService;
 
     /**
      * 本地缓存
@@ -112,21 +116,9 @@ public class PictureController {
         }
         //获取当前登录用户
         User loginUser = this.userService.getLoginUser(request);
-        //获取图片id
-        Long id = deleteRequest.getId();
-        //判断图片是否存在
-        Picture oldPicture = this.pictureService.getById(id);
-        ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
-        //仅本人或管理员可以删除
-        if (!oldPicture.getUserId().equals(loginUser.getId()) && !userService.isAdmin(loginUser)) {
-            throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
-        }
-        //操作数据库
-        boolean result = this.pictureService.removeById(id);
-        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-        //清理图片资源
-        this.pictureService.clearPicture(oldPicture);
-        return ResultUtils.success(result);
+        //删除图片
+        this.pictureService.deletePicture(deleteRequest.getId(), loginUser);
+        return ResultUtils.success(true);
     }
 
     @ApiOperation("更新图片(仅管理员可用)")
@@ -174,6 +166,14 @@ public class PictureController {
         //查询数据库
         Picture picture = this.pictureService.getById(id);
         ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
+        //空间权限校验
+        Long spaceId = picture.getSpaceId();
+        if (spaceId != null) {{
+            //获取当前登录用户
+            User loginUser = this.userService.getLoginUser(request);
+            //权限校验
+            this.pictureService.checkPictureAuth(loginUser, picture);
+        }}
         //获取封装类
         PictureVo pictureVo = this.pictureService.getPictureVo(picture, request);
         return ResultUtils.success(pictureVo);
@@ -203,13 +203,31 @@ public class PictureController {
         ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
         //普通用户默认只能看到审核通过的数据
         pictureQueryRequest.setReviewStatus(PictureReviewStatusEnum.PASS.getValue());
+        //空间权限校验
+        Long spaceId = pictureQueryRequest.getSpaceId();
+        if (spaceId ==  null) {
+            //公开图库
+            //普通用户默认只能看到审核通过的数据
+            pictureQueryRequest.setReviewStatus(PictureReviewStatusEnum.PASS.getValue());
+            pictureQueryRequest.setNullSpaceId(true);
+        } else {
+            //私有空间
+            User loginUser = this.userService.getLoginUser(request);
+            Space space = this.spaceService.getById(spaceId);
+            ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR, "空间不存在");
+            if (!space.getUserId().equals(loginUser.getId())) {
+                throw new BusinessException(ErrorCode.NO_AUTH_ERROR, "没有权限操作该空间");
+            }
+        }
         //查询数据库
         Page<Picture> picturePage = this.pictureService.page(new Page<>(current, size), this.pictureService.getQueryWrapper(pictureQueryRequest));
+
         //获取封装类
         Page<PictureVo> pictureVoPage = this.pictureService.getPictureVoPage(picturePage, request);
         return ResultUtils.success(pictureVoPage);
     }
 
+    @Deprecated
     @ApiOperation("分页获取图片列表(封装类,有缓存)")
     @PostMapping("/list/page/vo/cache")
     public BaseResponse<Page<PictureVo>> listPictureVoByPageWithCache(@RequestBody PictureQueryRequest pictureQueryRequest, HttpServletRequest request) {
@@ -266,31 +284,11 @@ public class PictureController {
     public BaseResponse<Boolean> editPicture(@RequestBody PictureEditRequest pictureEditRequest, HttpServletRequest request) {
         //校验参数
         ThrowUtils.throwIf(pictureEditRequest == null || pictureEditRequest.getId() <= 0, ErrorCode.PARAMS_ERROR);
-        //将实体类和DTO类进行转换
-        Picture picture = new Picture();
-        BeanUtil.copyProperties(pictureEditRequest, picture);
-        //将list转换为String
-        picture.setTags(JSONUtil.toJsonStr(pictureEditRequest.getTags()));
-        //设置编辑时间
-        picture.setEditTime(new Date());
-        //数据校验
-        this.pictureService.validPicture(picture);
         //获取当前登录用户
         User loginUser = this.userService.getLoginUser(request);
-        //填充审核参数
-        this.pictureService.fillReviewParams(picture, loginUser);
-        //判断图片是否存在
-        Long id = pictureEditRequest.getId();
-        Picture oldPicture = this.pictureService.getById(id);
-        ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
-        //仅本人或管理员可编辑
-        if (!oldPicture.getUserId().equals(loginUser.getId()) && !this.userService.isAdmin(loginUser)) {
-            ThrowUtils.throwIf(!this.userService.isAdmin(loginUser), ErrorCode.NO_AUTH_ERROR);
-        }
-        //操作数据库
-        boolean result = this.pictureService.updateById(picture);
-        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-        return ResultUtils.success(result);
+        //编辑图片
+        this.pictureService.editPicture(pictureEditRequest, loginUser);
+        return ResultUtils.success(true);
     }
 
     @ApiOperation("获取图片标签分类")
