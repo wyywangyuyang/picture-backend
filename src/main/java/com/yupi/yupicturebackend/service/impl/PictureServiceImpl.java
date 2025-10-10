@@ -242,7 +242,7 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         }
         queryWrapper.eq(ObjectUtil.isNotEmpty(id), "id", id);
         queryWrapper.eq(ObjectUtil.isNotEmpty(spaceId), "spaceId", spaceId);
-        queryWrapper.isNull(nullSpaceId, "nullSpaceId");
+        queryWrapper.isNull(nullSpaceId, "spaceId");
         queryWrapper.like(ObjectUtil.isNotEmpty(name), "name", name);
         queryWrapper.like(ObjectUtil.isNotEmpty(introduction), "introduction", introduction);
         queryWrapper.eq(ObjectUtil.isNotEmpty(category), "category", category);
