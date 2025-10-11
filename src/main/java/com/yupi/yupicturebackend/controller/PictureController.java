@@ -331,4 +331,16 @@ public class PictureController {
         List<ImageSearchResult> resultList = ImageSearchApiFacade.searchImage(oldPicture.getUrl());
         return ResultUtils.success(resultList);
     }
+
+    @ApiOperation("根据颜色搜索图片")
+    @PostMapping("/search/color")
+    public BaseResponse<List<PictureVo>> searchPictureByColor(@RequestBody SearchPictureByColorRequest searchPictureByColorRequest, HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(searchPictureByColorRequest == null, ErrorCode.PARAMS_ERROR);
+        Long spaceId = searchPictureByColorRequest.getSpaceId();
+        String picColor = searchPictureByColorRequest.getPicColor();
+        User loginUser = this.userService.getLoginUser(request);
+        List<PictureVo> resultList = this.pictureService.searchPictureByColor(spaceId, picColor, loginUser);
+        return ResultUtils.success(resultList);
+    }
 }
