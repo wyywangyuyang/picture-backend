@@ -343,4 +343,14 @@ public class PictureController {
         List<PictureVo> resultList = this.pictureService.searchPictureByColor(spaceId, picColor, loginUser);
         return ResultUtils.success(resultList);
     }
+
+    @ApiOperation("批量编辑图片")
+    @PostMapping("/edit/batch")
+    public BaseResponse<Boolean> editPictureByBatch(@RequestBody PictureEditByBatchRequest pictureEditByBatchRequest, HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(pictureEditByBatchRequest == null, ErrorCode.PARAMS_ERROR);
+        User loginUser = this.userService.getLoginUser(request);
+        this.pictureService.editPictureByBatch(pictureEditByBatchRequest, loginUser);
+        return ResultUtils.success(true);
+    }
 }
