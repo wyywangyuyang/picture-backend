@@ -363,7 +363,7 @@ public class PictureController {
 
     @ApiOperation("创建AI扩图任务")
     @PostMapping("/out_painting/create_task")
-    public BaseResponse<CreateOutPaintingTaskResponse> createOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createOutPaintingTaskRequest,
+    public BaseResponse<CreateOutPaintingTaskResponse> createPictureOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createOutPaintingTaskRequest,
                                                                              HttpServletRequest request) {
         //校验参数
         ThrowUtils.throwIf(createOutPaintingTaskRequest == null || createOutPaintingTaskRequest.getPictureId() == null, ErrorCode.PARAMS_ERROR);
@@ -374,7 +374,7 @@ public class PictureController {
 
     @ApiOperation("查询AI扩图任务")
     @GetMapping("/out_painting/get_task")
-    public BaseResponse<GetOutPaintingTaskResponse> createOutPaintingTask(String taskId) {
+    public BaseResponse<GetOutPaintingTaskResponse> getPictureOutPaintingTask(String taskId) {
         //校验参数
         if (StrUtil.isBlank(taskId)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
