@@ -54,3 +54,7 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.yupi.yupicturebackend.controller
+
+#阿里云API配置
+aliYunAi:
+  apiKey: sk-c55b14e141a04e1dbf853289cbe96bb1
