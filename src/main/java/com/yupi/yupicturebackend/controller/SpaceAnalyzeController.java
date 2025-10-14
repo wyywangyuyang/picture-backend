@@ -1,0 +1,44 @@
+package com.yupi.yupicturebackend.controller;
+
+
+import com.yupi.yupicturebackend.common.BaseResponse;
+import com.yupi.yupicturebackend.common.ResultUtils;
+import com.yupi.yupicturebackend.exception.ErrorCode;
+import com.yupi.yupicturebackend.exception.ThrowUtils;
+import com.yupi.yupicturebackend.model.dto.space.analyze.SpaceUsageAnalyzeRequest;
+import com.yupi.yupicturebackend.model.entity.User;
+import com.yupi.yupicturebackend.model.vo.space.analyze.SpaceUsageAnalyzeResponse;
+import com.yupi.yupicturebackend.service.SpaceAnalyzeService;
+import com.yupi.yupicturebackend.service.UserService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * @author wyy
+ */
+@RestController
+@RequestMapping("/space/analyze")
+@Slf4j
+@Api(tags = "空间分析接口")
+public class SpaceAnalyzeController {
+    @Resource
+    private UserService userService;
+    @Resource
+    private SpaceAnalyzeService spaceAnalyzeService;
+
+    @ApiOperation("空间使用情况分析")
+    @PostMapping("/usage")
+    public BaseResponse<SpaceUsageAnalyzeResponse> getSpaceUsageAnalyze(@RequestBody SpaceUsageAnalyzeRequest spaceUsageAnalyzeRequest,
+                                                                        HttpServletRequest request) {
+        //校验参数
+        ThrowUtils.throwIf(spaceUsageAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        SpaceUsageAnalyzeResponse spaceUsageAnalyze = this.spaceAnalyzeService.getSpaceUsageAnalyze(spaceUsageAnalyzeRequest, loginUser);
+        return ResultUtils.success(spaceUsageAnalyze);
+    }
+}

@@ -1,0 +1,32 @@
+package com.yupi.yupicturebackend.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.yupi.yupicturebackend.model.dto.space.SpaceAddRequest;
+import com.yupi.yupicturebackend.model.dto.space.SpaceQueryRequest;
+import com.yupi.yupicturebackend.model.dto.space.analyze.SpaceUsageAnalyzeRequest;
+import com.yupi.yupicturebackend.model.entity.Space;
+import com.yupi.yupicturebackend.model.entity.User;
+import com.yupi.yupicturebackend.model.vo.SpaceVo;
+import com.yupi.yupicturebackend.model.vo.space.analyze.SpaceUsageAnalyzeResponse;
+
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * 空间分析接口
+ *
+ * @author wyy
+ */
+public interface SpaceAnalyzeService extends IService<Space> {
+
+    /**
+     * 获取空间使用情况分析
+     *
+     * @param spaceUsageAnalyzeRequest 请求体
+     * @param loginUser                登录用户
+     * @return 空间使用分析结果
+     */
+    SpaceUsageAnalyzeResponse getSpaceUsageAnalyze(SpaceUsageAnalyzeRequest spaceUsageAnalyzeRequest, User loginUser);
+
+}
