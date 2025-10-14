@@ -6,11 +6,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yupi.yupicturebackend.model.dto.space.SpaceAddRequest;
 import com.yupi.yupicturebackend.model.dto.space.SpaceQueryRequest;
 import com.yupi.yupicturebackend.model.dto.space.analyze.SpaceCategoryAnalyzeRequest;
+import com.yupi.yupicturebackend.model.dto.space.analyze.SpaceTagAnalyzeRequest;
 import com.yupi.yupicturebackend.model.dto.space.analyze.SpaceUsageAnalyzeRequest;
 import com.yupi.yupicturebackend.model.entity.Space;
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.model.vo.SpaceVo;
 import com.yupi.yupicturebackend.model.vo.space.analyze.SpaceCategoryAnalyzeResponse;
+import com.yupi.yupicturebackend.model.vo.space.analyze.SpaceTagAnalyzeResponse;
 import com.yupi.yupicturebackend.model.vo.space.analyze.SpaceUsageAnalyzeResponse;
 
 import javax.servlet.http.HttpServletRequest;
@@ -40,5 +42,14 @@ public interface SpaceAnalyzeService extends IService<Space> {
      * @return 空间分类分析结果
      */
     List<SpaceCategoryAnalyzeResponse> getSpaceCategoryAnalyze(SpaceCategoryAnalyzeRequest spaceCategoryAnalyzeRequest, User loginUser);
+
+    /**
+     * 获取空间图片标签分析
+     *
+     * @param spaceTagAnalyzeRequest 请求体
+     * @param loginUser              登录用户
+     * @return 空间标签分析结果
+     */
+    List<SpaceTagAnalyzeResponse> getSpaceTagAnalyze(SpaceTagAnalyzeRequest spaceTagAnalyzeRequest, User loginUser);
 
 }
