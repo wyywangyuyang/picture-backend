@@ -254,6 +254,28 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
     }
 
     /**
+     * 获取空间排行分析
+     *
+     * @param spaceRankAnalyzeRequest 请求体
+     * @param loginUser               登录用户
+     * @return 空间排行分析结果
+     */
+    @Override
+    public List<Space> getSpaceRankAnalyze(SpaceRankAnalyzeRequest spaceRankAnalyzeRequest, User loginUser) {
+        //校验参数
+        ThrowUtils.throwIf(spaceRankAnalyzeRequest == null, ErrorCode.PARAMS_ERROR);
+        //检查权限
+        ThrowUtils.throwIf(!userService.isAdmin(loginUser), ErrorCode.NO_AUTH_ERROR);
+        //构造查询条件
+        QueryWrapper<Space> queryWrapper = new QueryWrapper<>();
+        queryWrapper.select("id", "spaceName", "userId", "totalSize")
+                .orderByDesc("totalSize")
+                .last("LIMIT " + spaceRankAnalyzeRequest.getTopN());
+        //查询并封装结果
+        return this.spaceService.list(queryWrapper);
+    }
+
+    /**
      * 校验空间分析权限
      *
      * @param spaceAnalyzeRequest 空间分析请求

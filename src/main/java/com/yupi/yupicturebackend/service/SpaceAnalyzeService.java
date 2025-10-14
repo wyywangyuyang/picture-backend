@@ -65,4 +65,13 @@ public interface SpaceAnalyzeService extends IService<Space> {
      * @return 空间用户分析结果
      */
     List<SpaceUserAnalyzeResponse> getSpaceUserAnalyze(SpaceUserAnalyzeRequest spaceUserAnalyzeRequest, User loginUser);
+
+    /**
+     * 获取空间排行分析
+     *
+     * @param spaceRankAnalyzeRequest 请求体
+     * @param loginUser               登录用户
+     * @return 空间排行分析结果
+     */
+    List<Space> getSpaceRankAnalyze(SpaceRankAnalyzeRequest spaceRankAnalyzeRequest, User loginUser);
 }
