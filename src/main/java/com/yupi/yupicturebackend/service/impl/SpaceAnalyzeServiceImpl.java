@@ -130,8 +130,8 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
                 .stream()
                 .map(result -> {
                     String category = (String) result.get("category");
-                    Long count = (Long) result.get("count");
-                    Long totalSize = (Long) result.get("totalSize");
+                    Long count = ((Number) result.get("count")).longValue();
+                    Long totalSize = ((Number) result.get("totalSize")).longValue();
                     return new SpaceCategoryAnalyzeResponse(category, count, totalSize);
                 })
                 .collect(Collectors.toList());
@@ -224,7 +224,7 @@ public class SpaceAnalyzeServiceImpl extends ServiceImpl<SpaceMapper, Space>
         fillAnalyzeQueryWrapper(spaceUserAnalyzeRequest, queryWrapper);
         //补充用户id查询
         Long userId = spaceUserAnalyzeRequest.getUserId();
-        queryWrapper.eq(ObjectUtil.isNotNull(userId), "userId", loginUser.getId());
+        queryWrapper.eq(ObjectUtil.isNotNull(userId), "userId", userId);
         //补充分析维度：每日、每周、每月
         String timeDimension = spaceUserAnalyzeRequest.getTimeDimension();
         switch (timeDimension) {
