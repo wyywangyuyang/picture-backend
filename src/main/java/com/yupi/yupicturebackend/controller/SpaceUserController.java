@@ -9,6 +9,8 @@ import com.yupi.yupicturebackend.common.ResultUtils;
 import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ErrorCode;
 import com.yupi.yupicturebackend.exception.ThrowUtils;
+import com.yupi.yupicturebackend.manage.auth.annotation.SaSpaceCheckPermission;
+import com.yupi.yupicturebackend.manage.auth.model.SpaceUserPermissionConstant;
 import com.yupi.yupicturebackend.model.dto.spaceuser.SpaceUserAddRequest;
 import com.yupi.yupicturebackend.model.dto.spaceuser.SpaceUserEditRequest;
 import com.yupi.yupicturebackend.model.dto.spaceuser.SpaceUserQueryRequest;
@@ -40,6 +42,7 @@ public class SpaceUserController {
     private SpaceUserService spaceUserService;
 
     @ApiOperation("添加新成员到空间")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.SPACE_USER_MANAGE)
     @PostMapping("/add")
     public BaseResponse<Long> addSpaceUser(@RequestBody SpaceUserAddRequest spaceUserAddRequest) {
         if (spaceUserAddRequest == null) {
@@ -50,6 +53,7 @@ public class SpaceUserController {
     }
 
     @ApiOperation("从空间移除成员")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.SPACE_USER_MANAGE)
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteSpaceUser(@RequestBody DeleteRequest deleteRequest) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -66,6 +70,7 @@ public class SpaceUserController {
     }
 
     @ApiOperation("查询某个成员在某个空间的信息")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.SPACE_USER_MANAGE)
     @PostMapping("/get")
     public BaseResponse<SpaceUser> getSpaceUser(@RequestBody SpaceUserQueryRequest spaceUserQueryRequest) {
         //校验参数
@@ -80,6 +85,7 @@ public class SpaceUserController {
     }
 
     @ApiOperation("查询成员信息列表")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.SPACE_USER_MANAGE)
     @PostMapping("/list")
     public BaseResponse<List<SpaceUserVO>> listSpaceUser(@RequestBody SpaceUserQueryRequest spaceUserQueryRequest, HttpServletRequest request) {
         //校验参数
@@ -90,6 +96,7 @@ public class SpaceUserController {
     }
 
     @ApiOperation("编辑空间成员信息（设置权限）")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.SPACE_USER_MANAGE)
     @PostMapping("/edit")
     public BaseResponse<Boolean> editSpaceUser(@RequestBody SpaceUserEditRequest spaceUserEditRequest) {
         //校验参数

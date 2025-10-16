@@ -24,6 +24,10 @@ import com.yupi.yupicturebackend.exception.BusinessException;
 import com.yupi.yupicturebackend.exception.ErrorCode;
 import com.yupi.yupicturebackend.exception.ThrowUtils;
 
+import com.yupi.yupicturebackend.manage.auth.SpaceUserAuthManager;
+import com.yupi.yupicturebackend.manage.auth.StpKit;
+import com.yupi.yupicturebackend.manage.auth.annotation.SaSpaceCheckPermission;
+import com.yupi.yupicturebackend.manage.auth.model.SpaceUserPermissionConstant;
 import com.yupi.yupicturebackend.model.dto.picture.*;
 import com.yupi.yupicturebackend.model.entity.Picture;
 import com.yupi.yupicturebackend.model.entity.Space;
@@ -69,6 +73,8 @@ public class PictureController {
     private SpaceService spaceService;
     @Resource
     private AliYunAiApi aliYunAiApi;
+    @Resource
+    private SpaceUserAuthManager spaceUserAuthManager;
 
     /**
      * 本地缓存
@@ -81,6 +87,7 @@ public class PictureController {
             .build();
 
     @ApiOperation("上传图片(可重新上传)")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
 //    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     @PostMapping("/upload")
     public BaseResponse<PictureVo> uploadPicture(@RequestPart("file") MultipartFile multipartFile, PictureUploadRequest pictureUploadRequest, HttpServletRequest request) {
@@ -92,6 +99,7 @@ public class PictureController {
     }
 
     @ApiOperation("通过url上传图片(可重新上传)")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_UPLOAD)
     @PostMapping("/upload/url")
     public BaseResponse<PictureVo> uploadPictureByUrl(@RequestBody PictureUploadRequest pictureUploadRequest, HttpServletRequest request) {
         //获取登录用户
@@ -117,6 +125,7 @@ public class PictureController {
     }
 
     @ApiOperation("删除图片")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_DELETE)
     @PostMapping("/delete")
     public BaseResponse<Boolean> deletePicture(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         //校验参数
@@ -177,14 +186,26 @@ public class PictureController {
         ThrowUtils.throwIf(picture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
         //空间权限校验
         Long spaceId = picture.getSpaceId();
+        Space space = null;
         if (spaceId != null) {{
+            boolean hasPermission = StpKit.SPACE.hasPermission(SpaceUserPermissionConstant.PICTURE_VIEW);
+            ThrowUtils.throwIf(!hasPermission, ErrorCode.NO_AUTH_ERROR);
+
+            //以下代码，已经改为使用编程式鉴权
             //获取当前登录用户
-            User loginUser = this.userService.getLoginUser(request);
+            //User loginUser = this.userService.getLoginUser(request);
             //权限校验
-            this.pictureService.checkPictureAuth(loginUser, picture);
+            //this.pictureService.checkPictureAuth(loginUser, picture);
+            space = this.spaceService.getById(spaceId);
+            ThrowUtils.throwIf(space == null, ErrorCode.NO_AUTH_ERROR, "空间不存在");
         }}
+        //获取权限列表
+        User loginUser = this.userService.getLoginUser(request);
+        List<String> permissionList = spaceUserAuthManager.getPermissionList(space, loginUser);
         //获取封装类
         PictureVo pictureVo = this.pictureService.getPictureVo(picture, request);
+        pictureVo.setPermissionList(permissionList);
+
         return ResultUtils.success(pictureVo);
     }
 
@@ -220,13 +241,17 @@ public class PictureController {
             pictureQueryRequest.setReviewStatus(PictureReviewStatusEnum.PASS.getValue());
             pictureQueryRequest.setNullSpaceId(true);
         } else {
-            //私有空间
-            User loginUser = this.userService.getLoginUser(request);
-            Space space = this.spaceService.getById(spaceId);
-            ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR, "空间不存在");
-            if (!space.getUserId().equals(loginUser.getId())) {
-                throw new BusinessException(ErrorCode.NO_AUTH_ERROR, "没有权限操作该空间");
-            }
+            boolean hasPermission = StpKit.SPACE.hasPermission(SpaceUserPermissionConstant.PICTURE_VIEW);
+            ThrowUtils.throwIf(!hasPermission, ErrorCode.NO_AUTH_ERROR);
+
+            //以下代码，已经改为使用编程式鉴权
+//            //私有空间
+//            User loginUser = this.userService.getLoginUser(request);
+//            Space space = this.spaceService.getById(spaceId);
+//            ThrowUtils.throwIf(space == null, ErrorCode.NOT_FOUND_ERROR, "空间不存在");
+//            if (!space.getUserId().equals(loginUser.getId())) {
+//                throw new BusinessException(ErrorCode.NO_AUTH_ERROR, "没有权限操作该空间");
+//            }
         }
         //查询数据库
         Page<Picture> picturePage = this.pictureService.page(new Page<>(current, size), this.pictureService.getQueryWrapper(pictureQueryRequest));
@@ -289,6 +314,7 @@ public class PictureController {
     }
 
     @ApiOperation("编辑图片(给用户使用)")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
     @PostMapping("/edit")
     public BaseResponse<Boolean> editPicture(@RequestBody PictureEditRequest pictureEditRequest, HttpServletRequest request) {
         //校验参数
@@ -340,6 +366,7 @@ public class PictureController {
     }
 
     @ApiOperation("根据颜色搜索图片")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_VIEW)
     @PostMapping("/search/color")
     public BaseResponse<List<PictureVo>> searchPictureByColor(@RequestBody SearchPictureByColorRequest searchPictureByColorRequest, HttpServletRequest request) {
         //校验参数
@@ -352,6 +379,7 @@ public class PictureController {
     }
 
     @ApiOperation("批量编辑图片")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
     @PostMapping("/edit/batch")
     public BaseResponse<Boolean> editPictureByBatch(@RequestBody PictureEditByBatchRequest pictureEditByBatchRequest, HttpServletRequest request) {
         //校验参数
@@ -362,6 +390,7 @@ public class PictureController {
     }
 
     @ApiOperation("创建AI扩图任务")
+    @SaSpaceCheckPermission(value = SpaceUserPermissionConstant.PICTURE_EDIT)
     @PostMapping("/out_painting/create_task")
     public BaseResponse<CreateOutPaintingTaskResponse> createPictureOutPaintingTask(@RequestBody CreatePictureOutPaintingTaskRequest createOutPaintingTaskRequest,
                                                                              HttpServletRequest request) {

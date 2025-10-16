@@ -562,8 +562,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         //判断是否存在
         Picture oldPicture = this.getById(pictureId);
         ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR);
-        //校验权限
-        this.checkPictureAuth(loginUser, oldPicture);
+        //校验权限  //已经改为使用注解鉴权
+        //this.checkPictureAuth(loginUser, oldPicture);
 
         //开启事务
         transactionTemplate.execute(status -> {
@@ -606,8 +606,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         Long id = pictureEditRequest.getId();
         Picture oldPicture = this.getById(id);
         ThrowUtils.throwIf(oldPicture == null, ErrorCode.NOT_FOUND_ERROR, "图片不存在");
-        //校验权限
-        this.checkPictureAuth(loginUser, oldPicture);
+        //校验权限  //已经改为使用注解鉴权
+        //this.checkPictureAuth(loginUser, oldPicture);
         //操作数据库
         boolean result = this.updateById(picture);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
@@ -755,8 +755,8 @@ public class PictureServiceImpl extends ServiceImpl<PictureMapper, Picture>
         Long pictureId = createPictureOutPaintingTaskRequest.getPictureId();
         Picture picture = Optional.ofNullable(this.getById(pictureId))
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND_ERROR));
-        //权限校验
-        checkPictureAuth(loginUser, picture);
+        //权限校验  //已经改为使用注解鉴权
+        //checkPictureAuth(loginUser, picture);
         //构造请求参数
         CreateOutPaintingTaskRequest createOutPaintingTaskRequest = new CreateOutPaintingTaskRequest();
         CreateOutPaintingTaskRequest.Input input = new CreateOutPaintingTaskRequest.Input();

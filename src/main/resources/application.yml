@@ -31,9 +31,6 @@ spring:
     store-type: redis
     # session有效期30天
     timeout: 2592000
-  #开启循环依赖
-  main:
-    allow-circular-references: true
 
 #mybatis-plus
 mybatis-plus:
