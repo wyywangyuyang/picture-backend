@@ -5,6 +5,7 @@ import cn.hutool.json.JSONUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.yupi.yupicturebackend.manage.webSocket.disruptor.PictureEditEventProducer;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditActionEnum;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditMessageTypeEnum;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditRequestMessage;
@@ -12,6 +13,7 @@ import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditResponseMessa
 import com.yupi.yupicturebackend.model.entity.User;
 import com.yupi.yupicturebackend.service.UserService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -35,6 +37,9 @@ public class PictureEditHandler extends TextWebSocketHandler {
 
     @Resource
     private UserService userService;
+    @Resource
+    @Lazy
+    private PictureEditEventProducer pictureEditEventProducer;
 
     //每张图片的编辑状态，key: pictureId, value: 当前正在编辑的用户id
     private final Map<Long, Long> pictureEditingUsers = new ConcurrentHashMap<>();
@@ -76,32 +81,14 @@ public class PictureEditHandler extends TextWebSocketHandler {
         super.handleTextMessage(session, message);
         //将消息解析为 PictureEditMessage
         PictureEditRequestMessage pictureEditRequestMessage = JSONUtil.toBean(message.getPayload(), PictureEditRequestMessage.class);
-        String type = pictureEditRequestMessage.getType();
-        PictureEditMessageTypeEnum pictureEditMessageTypeEnum = PictureEditMessageTypeEnum.valueOf(type);
 
         //从Session 中获取公共参数
         Map<String, Object> attributes = session.getAttributes();
         User user = (User) session.getAttributes().get("user");
         Long pictureId = (Long) session.getAttributes().get("pictureId");
 
-        //调用对应的消息处理方法
-        switch (pictureEditMessageTypeEnum) {
-            case ENTER_EDIT:
-                handleEnterEditMessage(pictureEditRequestMessage, session, user, pictureId);
-                break;
-            case EDIT_ACTION:
-                handleEditActionMessage(pictureEditRequestMessage, session, user, pictureId);
-                break;
-            case EXIT_EDIT:
-                handleExitEditMessage(pictureEditRequestMessage, session, user, pictureId);
-                break;
-            default:
-                PictureEditResponseMessage pictureEditResponseMessage = new PictureEditResponseMessage();
-                pictureEditResponseMessage.setType(PictureEditMessageTypeEnum.ERROR.getValue());
-                pictureEditResponseMessage.setMessage("消息类型错误");
-                pictureEditResponseMessage.setUser(this.userService.getUserVo(user));
-                session.sendMessage(new TextMessage(JSONUtil.toJsonStr(pictureEditResponseMessage)));
-        }
+        //根据消息类型处理消息（生产消息到 Disruptor 环形队列中）
+        pictureEditEventProducer.publishEvent(pictureEditRequestMessage, session, user, pictureId);
     }
 
     /**
@@ -111,7 +98,7 @@ public class PictureEditHandler extends TextWebSocketHandler {
      * @param user 用户
      * @param pictureId 图片id
      */
-    private void handleEnterEditMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
+    public void handleEnterEditMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
         //没有用户正在编辑该图片，才能进入编辑
         if (!this.pictureEditingUsers.containsKey(pictureId)) {
             //设置当前用户为编辑用户
@@ -132,7 +119,7 @@ public class PictureEditHandler extends TextWebSocketHandler {
      * @param user  用户
      * @param pictureId 图片id
      */
-    private void handleEditActionMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
+    public void handleEditActionMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
         //获取参数
         Long editingUserId = this.pictureEditingUsers.get(pictureId);
         String editAction = pictureEditRequestMessage.getEditAction();
@@ -159,7 +146,7 @@ public class PictureEditHandler extends TextWebSocketHandler {
      * @param user 用户
      * @param pictureId 图片id
      */
-    private void handleExitEditMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
+    public void handleExitEditMessage(PictureEditRequestMessage pictureEditRequestMessage, WebSocketSession session, User user, Long pictureId) throws IOException {
         //获取参数
         Long editingUserId = this.pictureEditingUsers.get(pictureId);
 
