@@ -24,10 +24,10 @@ import com.yupi.yupicture.infrastructure.exception.ThrowUtils;
 
 import com.yupi.yupicture.interfaces.assembler.PictureAssembler;
 import com.yupi.yupicture.interfaces.dto.picture.*;
-import com.yupi.yupicturebackend.manage.auth.SpaceUserAuthManager;
-import com.yupi.yupicturebackend.manage.auth.StpKit;
-import com.yupi.yupicturebackend.manage.auth.annotation.SaSpaceCheckPermission;
-import com.yupi.yupicturebackend.manage.auth.model.SpaceUserPermissionConstant;
+import com.yupi.yupicture.shared.auth.SpaceUserAuthManager;
+import com.yupi.yupicture.shared.auth.StpKit;
+import com.yupi.yupicture.shared.auth.annotation.SaSpaceCheckPermission;
+import com.yupi.yupicture.shared.auth.model.SpaceUserPermissionConstant;
 import com.yupi.yupicture.domain.picture.entity.Picture;
 import com.yupi.yupicture.domain.space.entity.Space;
 import com.yupi.yupicture.domain.user.entity.User;

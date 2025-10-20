@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 //exclude = {ShardingSphereAutoConfiguration.class}关闭分表
 @SpringBootApplication(exclude = {ShardingSphereAutoConfiguration.class})
 @EnableAsync
-@MapperScan("com.yupi.yupicturebackend.mapper")
+@MapperScan("com.yupi.yupicture.infrastructure.mapper")
 @EnableAspectJAutoProxy(exposeProxy = true)
 public class YuPictureBackendApplication {
 

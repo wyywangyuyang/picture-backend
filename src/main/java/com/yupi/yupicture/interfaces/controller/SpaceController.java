@@ -12,7 +12,7 @@ import com.yupi.yupicture.infrastructure.exception.ErrorCode;
 import com.yupi.yupicture.infrastructure.exception.ThrowUtils;
 import com.yupi.yupicture.interfaces.assembler.SpaceAssembler;
 import com.yupi.yupicture.interfaces.dto.space.*;
-import com.yupi.yupicturebackend.manage.auth.SpaceUserAuthManager;
+import com.yupi.yupicture.shared.auth.SpaceUserAuthManager;
 import com.yupi.yupicture.domain.space.entity.Space;
 import com.yupi.yupicture.domain.user.entity.User;
 import com.yupi.yupicture.domain.space.vuleobject.SpaceLevelEnum;

@@ -35,7 +35,7 @@ spring:
             type: CLASS_BASED
             props:
               strategy: standard
-              algorithmClassName: com.yupi.yupicturebackend.manage.sharding.PicturesShardingAlgorithm
+              algorithmClassName: com.yupi.yupicture.shared.sharding.PicturesShardingAlgorithm
     props:
       sql-show: true
 
@@ -78,7 +78,7 @@ knife4j:
       default:
         api-rule: package
         api-rule-resources:
-          - com.yupi.yupicturebackend.controller
+          - com.yupi.yupicture.interfaces.controller
 
 #阿里云API配置
 aliYunAi:

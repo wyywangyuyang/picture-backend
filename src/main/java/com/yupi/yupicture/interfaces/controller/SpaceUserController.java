@@ -1,7 +1,6 @@
 package com.yupi.yupicture.interfaces.controller;
 
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.yupi.yupicture.infrastructure.common.BaseResponse;
 import com.yupi.yupicture.infrastructure.common.DeleteRequest;
@@ -10,8 +9,8 @@ import com.yupi.yupicture.infrastructure.exception.BusinessException;
 import com.yupi.yupicture.infrastructure.exception.ErrorCode;
 import com.yupi.yupicture.infrastructure.exception.ThrowUtils;
 import com.yupi.yupicture.interfaces.assembler.SpaceUserAssembler;
-import com.yupi.yupicturebackend.manage.auth.annotation.SaSpaceCheckPermission;
-import com.yupi.yupicturebackend.manage.auth.model.SpaceUserPermissionConstant;
+import com.yupi.yupicture.shared.auth.annotation.SaSpaceCheckPermission;
+import com.yupi.yupicture.shared.auth.model.SpaceUserPermissionConstant;
 import com.yupi.yupicture.interfaces.dto.spaceuser.SpaceUserAddRequest;
 import com.yupi.yupicture.interfaces.dto.spaceuser.SpaceUserEditRequest;
 import com.yupi.yupicture.interfaces.dto.spaceuser.SpaceUserQueryRequest;
