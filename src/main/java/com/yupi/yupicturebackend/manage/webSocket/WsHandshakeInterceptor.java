@@ -4,13 +4,13 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.yupi.yupicturebackend.manage.auth.SpaceUserAuthManager;
 import com.yupi.yupicturebackend.manage.auth.model.SpaceUserPermissionConstant;
-import com.yupi.yupicturebackend.model.entity.Picture;
-import com.yupi.yupicturebackend.model.entity.Space;
-import com.yupi.yupicturebackend.model.entity.User;
-import com.yupi.yupicturebackend.model.enums.SpaceTypeEnum;
-import com.yupi.yupicturebackend.service.PictureService;
-import com.yupi.yupicturebackend.service.SpaceService;
-import com.yupi.yupicturebackend.service.UserService;
+import com.yupi.yupicture.domain.picture.entity.Picture;
+import com.yupi.yupicture.domain.space.entity.Space;
+import com.yupi.yupicture.domain.user.entity.User;
+import com.yupi.yupicture.domain.space.vuleobject.SpaceTypeEnum;
+import com.yupi.yupicture.application.service.PictureApplicationService;
+import com.yupi.yupicture.application.service.SpaceApplicationService;
+import com.yupi.yupicture.application.service.UserApplicationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
@@ -34,11 +34,11 @@ import java.util.Map;
 public class WsHandshakeInterceptor implements HandshakeInterceptor {
 
     @Resource
-    private UserService userService;
+    private UserApplicationService userApplicationService;
     @Resource
-    private PictureService pictureService;
+    private PictureApplicationService pictureApplicationService;
     @Resource
-    private SpaceService spaceService;
+    private SpaceApplicationService spaceApplicationService;
     @Resource
     private SpaceUserAuthManager spaceUserAuthManager;
 
@@ -61,13 +61,13 @@ public class WsHandshakeInterceptor implements HandshakeInterceptor {
                 log.error("缺少图片参数，拒绝握手");
                 return false;
             }
-            User loginUser = this.userService.getLoginUser(servletRequest);
+            User loginUser = this.userApplicationService.getLoginUser(servletRequest);
             if (ObjectUtil.isEmpty(loginUser)) {
             log.error("用户未登录，拒绝握手");
             return false;
             }
             //校验用户是否有该图片的权限
-            Picture picture = this.pictureService.getById(pictureId);
+            Picture picture = this.pictureApplicationService.getById(pictureId);
             if (picture == null) {
                 log.error("图片不存在，拒绝握手");
                 return false;
@@ -76,7 +76,7 @@ public class WsHandshakeInterceptor implements HandshakeInterceptor {
             Long spaceId = picture.getSpaceId();
             Space space = null;
             if (spaceId != null) {
-                space = this.spaceService.getById(spaceId);
+                space = this.spaceApplicationService.getById(spaceId);
                 if (space == null) {
                     log.error("空间不存在，拒绝握手");
                     return false;

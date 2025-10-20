@@ -6,8 +6,8 @@ import com.yupi.yupicturebackend.manage.webSocket.PictureEditHandler;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditMessageTypeEnum;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditRequestMessage;
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditResponseMessage;
-import com.yupi.yupicturebackend.model.entity.User;
-import com.yupi.yupicturebackend.service.UserService;
+import com.yupi.yupicture.domain.user.entity.User;
+import com.yupi.yupicture.application.service.UserApplicationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.TextMessage;
@@ -27,7 +27,7 @@ public class PictureEditEventWorkHandler implements WorkHandler<PictureEditEvent
     @Resource
     private PictureEditHandler pictureEditHandler;
     @Resource
-    private UserService userService;
+    private UserApplicationService userApplicationService;
 
     @Override
     public void onEvent(PictureEditEvent pictureEditEvent) throws Exception {
@@ -56,7 +56,7 @@ public class PictureEditEventWorkHandler implements WorkHandler<PictureEditEvent
                 PictureEditResponseMessage pictureEditResponseMessage = new PictureEditResponseMessage();
                 pictureEditResponseMessage.setType(PictureEditMessageTypeEnum.ERROR.getValue());
                 pictureEditResponseMessage.setMessage("消息类型错误");
-                pictureEditResponseMessage.setUser(this.userService.getUserVo(user));
+                pictureEditResponseMessage.setUser(this.userApplicationService.getUserVo(user));
                 session.sendMessage(new TextMessage(JSONUtil.toJsonStr(pictureEditResponseMessage)));
         }
     }

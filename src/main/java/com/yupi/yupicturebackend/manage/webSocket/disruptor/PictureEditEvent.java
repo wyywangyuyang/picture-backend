@@ -1,7 +1,7 @@
 package com.yupi.yupicturebackend.manage.webSocket.disruptor;
 
 import com.yupi.yupicturebackend.manage.webSocket.model.PictureEditRequestMessage;
-import com.yupi.yupicturebackend.model.entity.User;
+import com.yupi.yupicture.domain.user.entity.User;
 import lombok.Data;
 import org.springframework.web.socket.WebSocketSession;
 

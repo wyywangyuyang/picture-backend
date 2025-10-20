@@ -1,6 +1,6 @@
 package com.yupi.yupicturebackend.manage.webSocket.model;
 
-import com.yupi.yupicturebackend.model.vo.UserVo;
+import com.yupi.yupicture.interfaces.vo.user.UserVo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

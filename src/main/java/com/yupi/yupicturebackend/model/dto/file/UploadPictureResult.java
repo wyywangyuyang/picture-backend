@@ -1,15 +1,6 @@
 package com.yupi.yupicturebackend.model.dto.file;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.yupi.yupicturebackend.model.entity.Picture;
-import com.yupi.yupicturebackend.model.vo.UserVo;
 import lombok.Data;
-
-import java.io.Serializable;
-import java.util.Date;
-import java.util.List;
 
 /**
  * 图片解析信息包装类
